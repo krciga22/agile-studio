@@ -189,8 +189,13 @@ namespace AgileStudioServer.Features.Resources.Resource
                     throw new ResourceIdentifierMismatchException(id);
                 }
 
-                object resourceModel = InvokeResourceServiceMethod(
-                    resourceService, "Update", [updateModel]);
+                ICommandResult commandResult = _CommandDispatcher.Dispatch(
+                    new ResourceUpdateCommand(type, updateModel));
+
+                object resourceModel = commandResult.GetValue() ??
+                    throw new Exception(
+                        $"The result for command \"{nameof(ResourceCreateCommand)}\" did not return a value."
+                    );
 
                 var resourceDto = _Hydrator.Hydrate(resourceModel,
                     resourceMap.GetResourceDtoType(),
@@ -251,7 +256,7 @@ namespace AgileStudioServer.Features.Resources.Resource
                     resourceService, "Get", [identifier]) ??
                     throw new ResourceNotFoundException(type, id);
 
-                InvokeResourceServiceAction(resourceService, "Delete", [model]);
+                _CommandDispatcher.Dispatch(new ResourceDeleteCommand(type, model));
 
                 return Results.Ok();
             }

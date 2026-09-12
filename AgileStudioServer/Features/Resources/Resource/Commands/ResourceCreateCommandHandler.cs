@@ -50,7 +50,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
                 result.SetValue(createdModel);
 
                 _EventDispatcher.Dispatch(new ResourceCreatedEvent(
-                    ResourceTypes.ProjectsProject, createdModel));
+                    cmd.Type, createdModel));
             }
             else
             {

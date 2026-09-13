@@ -15,6 +15,7 @@ namespace AgileStudioServer.Features.Accounts.Workflows
         {
             return [
                 ResourceAction.Create,
+                ResourceAction.Read,
                 ResourceAction.Update,
                 ResourceAction.Delete
             ];

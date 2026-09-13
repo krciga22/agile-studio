@@ -15,6 +15,7 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemLinkTypes
         {
             return [
                 ResourceAction.Create,
+                ResourceAction.Read,
                 ResourceAction.Update,
                 ResourceAction.Delete
             ];

@@ -16,6 +16,7 @@ namespace AgileStudioServer.Features.Projects.Releases
         {
             return [
                 ResourceAction.Create,
+                ResourceAction.Read,
                 ResourceAction.Update,
                 ResourceAction.Delete
             ];

@@ -15,6 +15,7 @@ namespace AgileStudioServer.Features.Projects.BacklogItemStatuses
         {
             return [
                 ResourceAction.Create,
+                ResourceAction.Read,
                 ResourceAction.Update
             ];
         }

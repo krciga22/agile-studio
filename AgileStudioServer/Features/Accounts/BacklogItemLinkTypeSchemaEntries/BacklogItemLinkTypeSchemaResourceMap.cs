@@ -16,6 +16,7 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemLinkTypeSchemaEntrySche
         {
             return [
                 ResourceAction.Create,
+                ResourceAction.Read,
                 ResourceAction.Update,
                 ResourceAction.Delete
             ];

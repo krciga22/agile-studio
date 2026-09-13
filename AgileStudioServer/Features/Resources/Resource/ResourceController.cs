@@ -74,9 +74,13 @@ namespace AgileStudioServer.Features.Resources.Resource
                     );
                 }
 
-                object resourceModel = InvokeResourceServiceMethodNullable(
-                    resourceService, "Get", [identifier]) ??
-                    throw new ResourceNotFoundException(type, id);
+                ICommandResult commandResult = _CommandDispatcher.Dispatch(
+                    new ResourceReadCommand(type, id));
+
+                object resourceModel = commandResult.GetValue() ??
+                    throw new Exception(
+                        $"The result for command \"{nameof(ResourceCreateCommand)}\" did not return a value."
+                    );
 
                 var resourceDto = _Hydrator.Hydrate(resourceModel,
                     resourceMap.GetResourceDtoType(),
@@ -124,7 +128,8 @@ namespace AgileStudioServer.Features.Resources.Resource
                     resourceMap.GetResourceModelType(),
                     _ServiceContext.HydratorDepth);
 
-                ICommandResult commandResult = _CommandDispatcher.Dispatch(new ResourceCreateCommand(type, createModel));
+                ICommandResult commandResult = _CommandDispatcher.Dispatch(
+                    new ResourceCreateCommand(type, createModel));
 
                 object resourceModel = commandResult.GetValue() ??
                     throw new Exception(

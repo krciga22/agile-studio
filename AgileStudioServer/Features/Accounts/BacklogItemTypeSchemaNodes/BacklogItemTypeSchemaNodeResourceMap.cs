@@ -11,6 +11,15 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemaNodes
             return ResourceTypes.AccountsBacklogItemTypeSchemaNode;
         }
 
+        public ResourceAction[] GetResourceActions()
+        {
+            return [
+                ResourceAction.Create,
+                ResourceAction.Update,
+                ResourceAction.Delete
+            ];
+        }
+
         public string GetResourcePermissionScope()
         {
             return Scopes.ACCOUNT_BACKLOG_ITEM_TYPE_SCHEMA_NODE;

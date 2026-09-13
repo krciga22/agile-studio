@@ -11,6 +11,14 @@ namespace AgileStudioServer.Features.Projects.BacklogItemStatuses
             return ResourceTypes.ProjectsBacklogItemStatus;
         }
 
+        public ResourceAction[] GetResourceActions()
+        {
+            return [
+                ResourceAction.Create,
+                ResourceAction.Update
+            ];
+        }
+
         public string GetResourcePermissionScope()
         {
             return Scopes.PROJECT_BACKLOG_ITEM_STATUS;

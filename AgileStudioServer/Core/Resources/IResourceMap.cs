@@ -6,6 +6,8 @@ namespace AgileStudioServer.Core.Resources
     {
         string GetResourceType();
 
+        ResourceAction[] GetResourceActions();
+
         string GetResourcePermissionScope();
 
         Type GetResourceModelType();

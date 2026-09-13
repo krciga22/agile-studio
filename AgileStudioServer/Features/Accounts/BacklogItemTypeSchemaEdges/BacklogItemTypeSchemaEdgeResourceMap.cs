@@ -11,6 +11,15 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemaEdges
             return ResourceTypes.AccountsBacklogItemTypeSchemaEdge;
         }
 
+        public ResourceAction[] GetResourceActions()
+        {
+            return [
+                ResourceAction.Create,
+                ResourceAction.Update,
+                ResourceAction.Delete
+            ];
+        }
+
         public string GetResourcePermissionScope()
         {
             return Scopes.ACCOUNT_BACKLOG_ITEM_TYPE_SCHEMA_EDGE;

@@ -11,6 +11,15 @@ namespace AgileStudioServer.Features.Projects.Projects
             return ResourceTypes.ProjectsProject;
         }
 
+        public ResourceAction[] GetResourceActions()
+        {
+            return [
+                ResourceAction.Create,
+                ResourceAction.Update,
+                ResourceAction.Delete
+            ];
+        }
+
         public string GetResourcePermissionScope()
         {
             return Scopes.PROJECT;

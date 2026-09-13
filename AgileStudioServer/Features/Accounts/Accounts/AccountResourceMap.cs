@@ -11,6 +11,11 @@ namespace AgileStudioServer.Features.Accounts.Accounts
             return ResourceTypes.AccountsAccount;
         }
 
+        public ResourceAction[] GetResourceActions()
+        {
+            return [];
+        }
+
         public string GetResourcePermissionScope()
         {
             return Scopes.ACCOUNT;

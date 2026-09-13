@@ -12,6 +12,15 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemLinkTypeSchemaSchemas
             return ResourceTypes.AccountsBacklogItemLinkTypeSchema;
         }
 
+        public ResourceAction[] GetResourceActions()
+        {
+            return [
+                ResourceAction.Create,
+                ResourceAction.Update,
+                ResourceAction.Delete
+            ];
+        }
+
         public string GetResourcePermissionScope()
         {
             return Scopes.ACCOUNT_BACKLOG_ITEM_LINK_TYPE_SCHEMA;

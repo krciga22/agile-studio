@@ -11,6 +11,15 @@ namespace AgileStudioServer.Features.Accounts.Workflows
             return ResourceTypes.AccountsWorkflow;
         }
 
+        public ResourceAction[] GetResourceActions()
+        {
+            return [
+                ResourceAction.Create,
+                ResourceAction.Update,
+                ResourceAction.Delete
+            ];
+        }
+
         public string GetResourcePermissionScope()
         {
             return Scopes.ACCOUNT_WORKFLOW;

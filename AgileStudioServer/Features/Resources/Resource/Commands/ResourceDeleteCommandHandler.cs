@@ -3,6 +3,7 @@ using AgileStudioServer.Core.Events;
 using AgileStudioServer.Core.Repositories;
 using AgileStudioServer.Core.Resources;
 using AgileStudioServer.Features.Resources.Resource.Events;
+using AgileStudioServer.Features.Resources.Resource.Exceptions;
 
 namespace AgileStudioServer.Features.Resources.Resource.Commands
 {
@@ -33,6 +34,12 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
         {
             ResourceDeleteCommand cmd = (ResourceDeleteCommand)command;
             IResourceMap resourceMap = ResourceUtil.GetResourceMap(_ResourceMaps, cmd.Type);
+
+            ResourceAction resourceAction = ResourceAction.Delete;
+            if (!resourceMap.GetResourceActions().Contains(resourceAction)) {
+                throw new ResourceActionNotAllowed(cmd.Type, resourceAction);
+            }
+
             Type? repositoryType = resourceMap.GetResourceModelRepositoryType();
             if(repositoryType != null)
             {

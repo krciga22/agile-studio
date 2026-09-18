@@ -14,7 +14,11 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypes
     {
         private readonly ServiceContext _ServiceContext;
 
-        public BacklogItemTypeRepository(DBContext dbContext, Hydrator hydrator, ServiceContext serviceContext) : base(dbContext, hydrator)
+        public BacklogItemTypeRepository(
+            DBContext dbContext, 
+            Hydrator hydrator, 
+            ServiceContext serviceContext
+        ) : base(dbContext, hydrator)
         {
             _ServiceContext = serviceContext;
         }
@@ -33,15 +37,14 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypes
                     {
                         throw new InvalidParentResourceIdentifierException(parentType, parentID);
                     }
-                    return GetByAccountID(accountId, _ServiceContext);
+                    return GetByAccountID(accountId);
 
                 default:
                     throw new UnsupportedResourceTypeException(parentType);
             }
         }
 
-        public virtual PaginationResults<BacklogItemTypeModel> GetByAccountID(
-            int accountId, ServiceContext serviceContext)
+        public virtual PaginationResults<BacklogItemTypeModel> GetByAccountID(int accountId)
         {
             var query =
                 (from account in _DBContext.Account
@@ -50,13 +53,13 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypes
                  select backlogItemType)
                 .Distinct();
 
-            query = ApplySearchToQuery(query, serviceContext);
+            query = ApplySearchToQuery(query);
 
             int total = query.Count();
 
-            query = ApplySortToQuery(query, serviceContext);
+            query = ApplySortToQuery(query);
 
-            return GetPaginationResultsFromQuery(query, serviceContext, total);
+            return GetPaginationResultsFromQuery(query, total);
         }
 
         protected override DbSet<BacklogItemType> GetDbSet()
@@ -64,25 +67,25 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypes
             return _DBContext.BacklogItemType;
         }
 
-        private static IQueryable<BacklogItemType> ApplySearchToQuery(IQueryable<BacklogItemType> query, ServiceContext serviceContext)
+        private IQueryable<BacklogItemType> ApplySearchToQuery(IQueryable<BacklogItemType> query)
         {
-            if (!string.IsNullOrWhiteSpace(serviceContext.SearchQuery))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.SearchQuery))
             {
-                string searchLower = serviceContext.SearchQuery.ToLower();
+                string searchLower = _ServiceContext.SearchQuery.ToLower();
                 query = query.Where(backlogItemType => backlogItemType.Title.ToLower().Contains(searchLower));
             }
 
             return query;
         }
 
-        private static IOrderedQueryable<BacklogItemType> ApplySortToQuery(IQueryable<BacklogItemType> query, ServiceContext serviceContext)
+        private IOrderedQueryable<BacklogItemType> ApplySortToQuery(IQueryable<BacklogItemType> query)
         {
             IOrderedQueryable<BacklogItemType>? result = null;
 
             int sortedFieldsCount = 0;
-            if (!string.IsNullOrWhiteSpace(serviceContext.Sort))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.Sort))
             {
-                string[] sorts = serviceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                string[] sorts = _ServiceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
                 foreach (string sort in sorts)
                 {
                     sortedFieldsCount++;
@@ -130,10 +133,10 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypes
             return result;
         }
 
-        private PaginationResults<BacklogItemTypeModel> GetPaginationResultsFromQuery(IQueryable<BacklogItemType> query, ServiceContext serviceContext, int total)
+        private PaginationResults<BacklogItemTypeModel> GetPaginationResultsFromQuery(IQueryable<BacklogItemType> query, int total)
         {
-            int page = serviceContext.Page;
-            int pageSize = serviceContext.ItemsPerPage;
+            int page = _ServiceContext.Page;
+            int pageSize = _ServiceContext.ItemsPerPage;
             query = query.Skip((page - 1) * pageSize).Take(pageSize);
 
             List<BacklogItemType> entities = query.ToList();

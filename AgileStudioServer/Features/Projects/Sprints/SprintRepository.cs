@@ -36,14 +36,14 @@ namespace AgileStudioServer.Features.Projects.Sprints
                     {
                         throw new InvalidParentResourceIdentifierException(parentType, parentID);
                     }
-                    return GetByProjectId(projectID, _ServiceContext);
+                    return GetByProjectId(projectID);
 
                 default:
                     throw new UnsupportedResourceTypeException(parentType);
             }
         }
 
-        public virtual PaginationResults<SprintModel> GetByProjectId(int projectId, ServiceContext serviceContext)
+        public virtual PaginationResults<SprintModel> GetByProjectId(int projectId)
         {
             var query =
                 (from project in _DBContext.Project
@@ -52,13 +52,13 @@ namespace AgileStudioServer.Features.Projects.Sprints
                  select sprint)
                 .Distinct();
 
-            query = ApplySearchToQuery(query, serviceContext);
+            query = ApplySearchToQuery(query);
 
             int total = query.Count();
 
-            query = ApplySortToQuery(query, serviceContext);
+            query = ApplySortToQuery(query);
 
-            return GetPaginationResultsFromQuery(query, serviceContext, total);
+            return GetPaginationResultsFromQuery(query, total);
         }
 
         public int GetNextSprintNumber()
@@ -80,25 +80,25 @@ namespace AgileStudioServer.Features.Projects.Sprints
             return lastSprint?.SprintNumber ?? 0;
         }
 
-        private static IQueryable<Sprint> ApplySearchToQuery(IQueryable<Sprint> query, ServiceContext serviceContext)
+        private IQueryable<Sprint> ApplySearchToQuery(IQueryable<Sprint> query)
         {
-            if (!string.IsNullOrWhiteSpace(serviceContext.SearchQuery))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.SearchQuery))
             {
-                string searchLower = serviceContext.SearchQuery.ToLower();
+                string searchLower = _ServiceContext.SearchQuery.ToLower();
                 query = query.Where(sprint => sprint.SprintNumber.ToString().Equals(searchLower));
             }
 
             return query;
         }
 
-        private static IOrderedQueryable<Sprint> ApplySortToQuery(IQueryable<Sprint> query, ServiceContext serviceContext)
+        private IOrderedQueryable<Sprint> ApplySortToQuery(IQueryable<Sprint> query)
         {
             IOrderedQueryable<Sprint>? result = null;
 
             int sortedFieldsCount = 0;
-            if (!string.IsNullOrWhiteSpace(serviceContext.Sort))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.Sort))
             {
-                string[] sorts = serviceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                string[] sorts = _ServiceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
                 foreach (string sort in sorts)
                 {
                     sortedFieldsCount++;
@@ -146,10 +146,10 @@ namespace AgileStudioServer.Features.Projects.Sprints
             return result;
         }
 
-        private PaginationResults<SprintModel> GetPaginationResultsFromQuery(IQueryable<Sprint> query, ServiceContext serviceContext, int total)
+        private PaginationResults<SprintModel> GetPaginationResultsFromQuery(IQueryable<Sprint> query, int total)
         {
-            int page = serviceContext.Page;
-            int pageSize = serviceContext.ItemsPerPage;
+            int page = _ServiceContext.Page;
+            int pageSize = _ServiceContext.ItemsPerPage;
             query = query.Skip((page - 1) * pageSize).Take(pageSize);
 
             List<Sprint> entities = query.ToList();

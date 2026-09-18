@@ -62,13 +62,13 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemaNodes
         {
             var query = _DBContext.BacklogItemTypeSchemaNode.Where(node => node.SchemaID == schemaId);
 
-            query = ApplySearchToQuery(query, _ServiceContext);
+            query = ApplySearchToQuery(query);
 
             int total = query.Count();
 
-            query = ApplySortToQuery(query, _ServiceContext);
+            query = ApplySortToQuery(query);
 
-            return GetPaginationResultsFromQuery(query, _ServiceContext, total);
+            return GetPaginationResultsFromQuery(query, total);
         }
 
         protected override DbSet<BacklogItemTypeSchemaNode> GetDbSet()
@@ -76,12 +76,12 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemaNodes
             return _DBContext.BacklogItemTypeSchemaNode;
         }
 
-        private static IQueryable<BacklogItemTypeSchemaNode> ApplySearchToQuery(
-            IQueryable<BacklogItemTypeSchemaNode> query, ServiceContext serviceContext)
+        private IQueryable<BacklogItemTypeSchemaNode> ApplySearchToQuery(
+            IQueryable<BacklogItemTypeSchemaNode> query)
         {
-            if (!string.IsNullOrWhiteSpace(serviceContext.SearchQuery))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.SearchQuery))
             {
-                string searchLower = serviceContext.SearchQuery.ToLower();
+                string searchLower = _ServiceContext.SearchQuery.ToLower();
 
                 query = query.Where(backlogItemTypeSchemaNode =>
                     backlogItemTypeSchemaNode.Schema.Title.ToLower().Contains(searchLower));
@@ -93,15 +93,15 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemaNodes
             return query;
         }
 
-        private static IOrderedQueryable<BacklogItemTypeSchemaNode> ApplySortToQuery(
-            IQueryable<BacklogItemTypeSchemaNode> query, ServiceContext serviceContext)
+        private IOrderedQueryable<BacklogItemTypeSchemaNode> ApplySortToQuery(
+            IQueryable<BacklogItemTypeSchemaNode> query)
         {
             IOrderedQueryable<BacklogItemTypeSchemaNode>? result = null;
 
             int sortedFieldsCount = 0;
-            if (!string.IsNullOrWhiteSpace(serviceContext.Sort))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.Sort))
             {
-                string[] sorts = serviceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                string[] sorts = _ServiceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
                 foreach (string sort in sorts)
                 {
                     sortedFieldsCount++;
@@ -147,10 +147,10 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemaNodes
         }
 
         private PaginationResults<BacklogItemTypeSchemaNodeModel> GetPaginationResultsFromQuery(
-            IQueryable<BacklogItemTypeSchemaNode> query, ServiceContext serviceContext, int total)
+            IQueryable<BacklogItemTypeSchemaNode> query, int total)
         {
-            int page = serviceContext.Page;
-            int pageSize = serviceContext.ItemsPerPage;
+            int page = _ServiceContext.Page;
+            int pageSize = _ServiceContext.ItemsPerPage;
             query = query.Skip((page - 1) * pageSize).Take(pageSize);
 
             List<BacklogItemTypeSchemaNode> entities = query.ToList();

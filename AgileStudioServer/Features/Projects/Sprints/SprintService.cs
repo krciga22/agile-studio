@@ -8,14 +8,10 @@ namespace AgileStudioServer.Features.Projects.Sprints
     public class SprintService : AbstractModelService<SprintModel, int>
     {
         private readonly SprintRepository _SprintRepository;
-        private readonly ServiceContext _ServiceContext;
 
-        public SprintService(
-            SprintRepository sprintRepository,
-            ServiceContext serviceContext)
+        public SprintService(SprintRepository sprintRepository)
         {
             _SprintRepository = sprintRepository;
-            _ServiceContext = serviceContext;
         }
 
         public override PaginationResults<SprintModel> GetCollection()
@@ -67,7 +63,7 @@ namespace AgileStudioServer.Features.Projects.Sprints
 
         public virtual PaginationResults<SprintModel> GetByProjectId(int projectId)
         {
-            return _SprintRepository.GetByProjectId(projectId, _ServiceContext);
+            return _SprintRepository.GetByProjectId(projectId);
         }
 
         public int GetNextSprintNumber()

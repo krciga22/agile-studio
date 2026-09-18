@@ -26,12 +26,12 @@ namespace AgileStudioServer.Features.Projects.Projects
 
         public virtual PaginationResults<ProjectModel> GetByAccountID(int accountId)
         {
-            return _ProjectRepository.GetByAccountID(accountId, _ServiceContext);
+            return _ProjectRepository.GetByAccountID(accountId);
         }
 
         public override PaginationResults<ProjectModel> GetCollection()
         {
-            return _ProjectRepository.GetProjectsForCurrentUser(_ServiceContext);
+            return _ProjectRepository.GetProjectsForCurrentUser();
         }
 
         public override PaginationResults<ProjectModel> GetSubCollection(String parentResourceType, Object[] id)

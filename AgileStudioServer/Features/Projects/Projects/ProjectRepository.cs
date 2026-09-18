@@ -36,49 +36,49 @@ namespace AgileStudioServer.Features.Projects.Projects
                     {
                         throw new InvalidParentResourceIdentifierException(parentType, parentID);
                     }
-                    return GetByAccountID(accountID, _ServiceContext);
+                    return GetByAccountID(accountID);
 
                 default:
                     throw new UnsupportedResourceTypeException(parentType);
             }
         }
 
-        public virtual PaginationResults<ProjectModel> GetAll(ServiceContext serviceContext)
+        public virtual PaginationResults<ProjectModel> GetAll()
         {
             IQueryable<Project> query = _DBContext.Project;
 
-            query = ApplySearchToQuery(query, serviceContext);
+            query = ApplySearchToQuery(query);
 
             // todo apply filters to query
 
             int total = query.Count();
 
-            query = ApplySortToQuery(query, serviceContext);
+            query = ApplySortToQuery(query);
 
-            return GetPaginationResultsFromQuery(query, serviceContext, total);
+            return GetPaginationResultsFromQuery(query, total);
         }
 
-        public PaginationResults<ProjectModel> GetByAccountID(int accountId, ServiceContext serviceContext)
+        public PaginationResults<ProjectModel> GetByAccountID(int accountId)
         {
             IQueryable<Project> query = _DBContext.Project.Where(p => p.AccountID == accountId);
 
-            query = ApplySearchToQuery(query, serviceContext);
+            query = ApplySearchToQuery(query);
 
             // todo apply filters to query
 
             int total = query.Count();
 
-            query = ApplySortToQuery(query, serviceContext);
+            query = ApplySortToQuery(query);
 
-            return GetPaginationResultsFromQuery(query, serviceContext, total);
+            return GetPaginationResultsFromQuery(query, total);
         }
 
         /// <summary>
         /// Get projects readable by the current user.
         /// </summary>
-        public virtual PaginationResults<ProjectModel> GetProjectsForCurrentUser(ServiceContext serviceContext)
+        public virtual PaginationResults<ProjectModel> GetProjectsForCurrentUser()
         {
-            var currentUserId = serviceContext.GetCurrentUserIdStrict();
+            var currentUserId = _ServiceContext.GetCurrentUserIdStrict();
 
             var query =
                 (from project in _DBContext.Project
@@ -91,15 +91,15 @@ namespace AgileStudioServer.Features.Projects.Projects
                  select project)
                 .Distinct();
 
-            query = ApplySearchToQuery(query, serviceContext);
+            query = ApplySearchToQuery(query);
 
             // todo apply filters to query
 
             int total = query.Count();
 
-            query = ApplySortToQuery(query, serviceContext);
+            query = ApplySortToQuery(query);
 
-            return GetPaginationResultsFromQuery(query, serviceContext, total);
+            return GetPaginationResultsFromQuery(query, total);
         }
 
         protected override DbSet<Project> GetDbSet()
@@ -107,24 +107,24 @@ namespace AgileStudioServer.Features.Projects.Projects
             return _DBContext.Project;
         }
 
-        private static IQueryable<Project> ApplySearchToQuery(IQueryable<Project> query, ServiceContext serviceContext)
+        private IQueryable<Project> ApplySearchToQuery(IQueryable<Project> query)
         {
-            if (!string.IsNullOrWhiteSpace(serviceContext.SearchQuery)){
-                string searchLower = serviceContext.SearchQuery.ToLower();
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.SearchQuery)){
+                string searchLower = _ServiceContext.SearchQuery.ToLower();
                 query = query.Where(p => p.Title.ToLower().Contains(searchLower));
             }
 
             return query;
         }
 
-        private static IOrderedQueryable<Project> ApplySortToQuery(IQueryable<Project> query, ServiceContext serviceContext)
+        private IOrderedQueryable<Project> ApplySortToQuery(IQueryable<Project> query)
         {
             IOrderedQueryable<Project>? result = null;
 
             int sortedFieldsCount = 0;
-            if (!string.IsNullOrWhiteSpace(serviceContext.Sort))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.Sort))
             {
-                string[] sorts = serviceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                string[] sorts = _ServiceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
                 foreach (string sort in sorts)
                 {
                     sortedFieldsCount++;
@@ -171,10 +171,10 @@ namespace AgileStudioServer.Features.Projects.Projects
             return result;
         }
 
-        private PaginationResults<ProjectModel> GetPaginationResultsFromQuery(IQueryable<Project> query, ServiceContext serviceContext, int total)
+        private PaginationResults<ProjectModel> GetPaginationResultsFromQuery(IQueryable<Project> query, int total)
         {
-            int page = serviceContext.Page;
-            int pageSize = serviceContext.ItemsPerPage;
+            int page = _ServiceContext.Page;
+            int pageSize = _ServiceContext.ItemsPerPage;
             query = query.Skip((page - 1) * pageSize).Take(pageSize);
 
             List<Project> entities = query.ToList();

@@ -37,7 +37,7 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemas
                     {
                         throw new InvalidParentResourceIdentifierException(parentType, parentID);
                     }
-                    return GetByAccountID(accountID, _ServiceContext);
+                    return GetByAccountID(accountID);
 
                 default:
                     throw new UnsupportedResourceTypeException(parentType);
@@ -45,7 +45,7 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemas
         }
 
         public virtual PaginationResults<BacklogItemTypeSchemaModel> GetByAccountID(
-            int accountId, ServiceContext serviceContext)
+            int accountId)
         {
             var query =
                 (from account in _DBContext.Account
@@ -55,13 +55,13 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemas
                  select backlogItemTypeSchema)
                 .Distinct();
 
-            query = ApplySearchToQuery(query, serviceContext);
+            query = ApplySearchToQuery(query);
 
             int total = query.Count();
 
-            query = ApplySortToQuery(query, serviceContext);
+            query = ApplySortToQuery(query);
 
-            return GetPaginationResultsFromQuery(query, serviceContext, total);
+            return GetPaginationResultsFromQuery(query, total);
         }
 
         protected override DbSet<BacklogItemTypeSchema> GetDbSet()
@@ -69,12 +69,12 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemas
             return _DBContext.BacklogItemTypeSchema;
         }
 
-        private static IQueryable<BacklogItemTypeSchema> ApplySearchToQuery(
-            IQueryable<BacklogItemTypeSchema> query, ServiceContext serviceContext)
+        private IQueryable<BacklogItemTypeSchema> ApplySearchToQuery(
+            IQueryable<BacklogItemTypeSchema> query)
         {
-            if (!string.IsNullOrWhiteSpace(serviceContext.SearchQuery))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.SearchQuery))
             {
-                string searchLower = serviceContext.SearchQuery.ToLower();
+                string searchLower = _ServiceContext.SearchQuery.ToLower();
                 query = query.Where(backlogItemTypeSchema => 
                     backlogItemTypeSchema.Title.ToLower().Contains(searchLower));
             }
@@ -82,15 +82,15 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemas
             return query;
         }
 
-        private static IOrderedQueryable<BacklogItemTypeSchema> ApplySortToQuery(
-            IQueryable<BacklogItemTypeSchema> query, ServiceContext serviceContext)
+        private IOrderedQueryable<BacklogItemTypeSchema> ApplySortToQuery(
+            IQueryable<BacklogItemTypeSchema> query)
         {
             IOrderedQueryable<BacklogItemTypeSchema>? result = null;
 
             int sortedFieldsCount = 0;
-            if (!string.IsNullOrWhiteSpace(serviceContext.Sort))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.Sort))
             {
-                string[] sorts = serviceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                string[] sorts = _ServiceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
                 foreach (string sort in sorts)
                 {
                     sortedFieldsCount++;
@@ -139,10 +139,10 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemas
         }
 
         private PaginationResults<BacklogItemTypeSchemaModel> GetPaginationResultsFromQuery(
-            IQueryable<BacklogItemTypeSchema> query, ServiceContext serviceContext, int total)
+            IQueryable<BacklogItemTypeSchema> query, int total)
         {
-            int page = serviceContext.Page;
-            int pageSize = serviceContext.ItemsPerPage;
+            int page = _ServiceContext.Page;
+            int pageSize = _ServiceContext.ItemsPerPage;
             query = query.Skip((page - 1) * pageSize).Take(pageSize);
 
             List<BacklogItemTypeSchema> entities = query.ToList();

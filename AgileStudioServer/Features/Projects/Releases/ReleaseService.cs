@@ -6,16 +6,13 @@ using AgileStudioServer.Features.Resources.Resource;
 namespace AgileStudioServer.Features.Projects.Releases
 {
     public class ReleaseService(
-        ReleaseRepository releaseRepository,
-        ServiceContext serviceContext) : AbstractModelService<ReleaseModel, int>
+        ReleaseRepository releaseRepository) : AbstractModelService<ReleaseModel, int>
     {
         private readonly ReleaseRepository _releaseRepository = releaseRepository;
 
-        private readonly ServiceContext _ServiceContext = serviceContext;
-
         public virtual PaginationResults<ReleaseModel> GetByProjectId(int projectId)
         {
-            return _releaseRepository.GetByProjectId(projectId, _ServiceContext);
+            return _releaseRepository.GetByProjectId(projectId);
         }
 
         public override PaginationResults<ReleaseModel> GetCollection()

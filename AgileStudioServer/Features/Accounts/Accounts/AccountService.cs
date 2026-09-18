@@ -26,7 +26,7 @@ namespace AgileStudioServer.Features.Accounts.Accounts
 
         public override PaginationResults<AccountModel> GetCollection()
         {
-            return _AccountRepository.GetAccountsForCurrentUser(_ServiceContext);
+            return _AccountRepository.GetAccountsForCurrentUser();
         }
 
         public override PaginationResults<AccountModel> GetSubCollection(string parentResourceType, object[] id)

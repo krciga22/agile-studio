@@ -13,25 +13,21 @@ namespace AgileStudioServer.Features.Accounts.Workflows
 
         private readonly WorkflowStateRepository _WorkflowStateRepository;
 
-        private readonly ServiceContext _ServiceContext;
-
         private TransactionService _TransactionService;
 
         public WorkflowService(
             WorkflowRepository workflowRepository,
             WorkflowStateRepository workflowStateRepository,
-            ServiceContext serviceContext,
             TransactionService transactionService)
         {
             _WorkflowRepository = workflowRepository;
             _WorkflowStateRepository = workflowStateRepository;
-            _ServiceContext = serviceContext;
             _TransactionService = transactionService;
         }
 
         public virtual PaginationResults<WorkflowModel> GetByAccountID(int accountID)
         {
-            return _WorkflowRepository.GetByAccountID(accountID, _ServiceContext);
+            return _WorkflowRepository.GetByAccountID(accountID);
         }
 
         public override PaginationResults<WorkflowModel> GetCollection()

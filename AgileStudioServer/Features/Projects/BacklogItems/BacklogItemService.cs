@@ -8,19 +8,16 @@ namespace AgileStudioServer.Features.Projects.BacklogItems
     public class BacklogItemService : AbstractModelService<BacklogItemModel, int>
     {
         private readonly BacklogItemRepository _BacklogItemRepository;
-        private readonly ServiceContext _ServiceContext;
 
         public BacklogItemService(
-            BacklogItemRepository backlogItemRepository,
-            ServiceContext serviceContext)
+            BacklogItemRepository backlogItemRepository)
         {
             _BacklogItemRepository = backlogItemRepository;
-            _ServiceContext = serviceContext;
         }
 
         public virtual PaginationResults<BacklogItemModel> GetByProjectId(int projectId)
         {
-            return _BacklogItemRepository.GetByProjectId(projectId, _ServiceContext);
+            return _BacklogItemRepository.GetByProjectId(projectId);
         }
 
         public virtual List<BacklogItemModel> GetByProjectIdAndBacklogItemTypeId(int projectId, int backlogItemTypeId)
@@ -30,7 +27,7 @@ namespace AgileStudioServer.Features.Projects.BacklogItems
 
         public virtual PaginationResults<BacklogItemModel> GetChildBacklogItems(int parentBacklogItemId)
         {
-            return _BacklogItemRepository.GetChildBacklogItems(parentBacklogItemId, _ServiceContext);
+            return _BacklogItemRepository.GetChildBacklogItems(parentBacklogItemId);
         }
 
         public virtual BacklogItemModel? GetParentBacklogItem(int id)

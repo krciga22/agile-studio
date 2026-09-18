@@ -33,14 +33,14 @@ namespace AgileStudioServer.Features.Projects.Releases
                     {
                         throw new InvalidParentResourceIdentifierException(parentType, parentID);
                     }
-                    return GetByProjectId(projectID, _ServiceContext);
+                    return GetByProjectId(projectID);
 
                 default:
                     throw new UnsupportedResourceTypeException(parentType);
             }
         }
 
-        public virtual PaginationResults<ReleaseModel> GetByProjectId(int projectId, ServiceContext serviceContext)
+        public virtual PaginationResults<ReleaseModel> GetByProjectId(int projectId)
         {
             var query =
                 (from project in _DBContext.Project
@@ -49,13 +49,13 @@ namespace AgileStudioServer.Features.Projects.Releases
                  select release)
                 .Distinct();
 
-            query = ApplySearchToQuery(query, serviceContext);
+            query = ApplySearchToQuery(query);
 
             int total = query.Count();
 
-            query = ApplySortToQuery(query, serviceContext);
+            query = ApplySortToQuery(query);
 
-            return GetPaginationResultsFromQuery(query, serviceContext, total);
+            return GetPaginationResultsFromQuery(query, total);
         }
 
         protected override DbSet<Release> GetDbSet()
@@ -63,25 +63,25 @@ namespace AgileStudioServer.Features.Projects.Releases
             return _DBContext.Release;
         }
 
-        private static IQueryable<Release> ApplySearchToQuery(IQueryable<Release> query, ServiceContext serviceContext)
+        private IQueryable<Release> ApplySearchToQuery(IQueryable<Release> query)
         {
-            if (!string.IsNullOrWhiteSpace(serviceContext.SearchQuery))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.SearchQuery))
             {
-                string searchLower = serviceContext.SearchQuery.ToLower();
+                string searchLower = _ServiceContext.SearchQuery.ToLower();
                 query = query.Where(release => release.Title.ToLower().Contains(searchLower));
             }
 
             return query;
         }
 
-        private static IOrderedQueryable<Release> ApplySortToQuery(IQueryable<Release> query, ServiceContext serviceContext)
+        private IOrderedQueryable<Release> ApplySortToQuery(IQueryable<Release> query)
         {
             IOrderedQueryable<Release>? result = null;
 
             int sortedFieldsCount = 0;
-            if (!string.IsNullOrWhiteSpace(serviceContext.Sort))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.Sort))
             {
-                string[] sorts = serviceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                string[] sorts = _ServiceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
                 foreach (string sort in sorts)
                 {
                     sortedFieldsCount++;
@@ -129,10 +129,10 @@ namespace AgileStudioServer.Features.Projects.Releases
             return result;
         }
 
-        private PaginationResults<ReleaseModel> GetPaginationResultsFromQuery(IQueryable<Release> query, ServiceContext serviceContext, int total)
+        private PaginationResults<ReleaseModel> GetPaginationResultsFromQuery(IQueryable<Release> query, int total)
         {
-            int page = serviceContext.Page;
-            int pageSize = serviceContext.ItemsPerPage;
+            int page = _ServiceContext.Page;
+            int pageSize = _ServiceContext.ItemsPerPage;
             query = query.Skip((page - 1) * pageSize).Take(pageSize);
 
             List<Release> entities = query.ToList();

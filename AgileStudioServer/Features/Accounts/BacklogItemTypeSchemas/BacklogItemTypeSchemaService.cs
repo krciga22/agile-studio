@@ -10,19 +10,15 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemas
     {
         private readonly BacklogItemTypeSchemaRepository _BacklogItemTypeSchemaRepository;
 
-        private readonly ServiceContext _ServiceContext;
-
         public BacklogItemTypeSchemaService(
-            BacklogItemTypeSchemaRepository backlogItemTypeSchemaRepository, 
-            ServiceContext serviceContext)
+            BacklogItemTypeSchemaRepository backlogItemTypeSchemaRepository)
         {
             _BacklogItemTypeSchemaRepository = backlogItemTypeSchemaRepository;
-            _ServiceContext = serviceContext;
         }
 
         public virtual PaginationResults<BacklogItemTypeSchemaModel> GetByAccountID(int accountID)
         {
-            return _BacklogItemTypeSchemaRepository.GetByAccountID(accountID, _ServiceContext);
+            return _BacklogItemTypeSchemaRepository.GetByAccountID(accountID);
         }
 
         public override PaginationResults<BacklogItemTypeSchemaModel> GetCollection()

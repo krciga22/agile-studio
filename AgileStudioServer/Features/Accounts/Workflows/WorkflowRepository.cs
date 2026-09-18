@@ -33,15 +33,14 @@ namespace AgileStudioServer.Features.Accounts.Workflows
                     {
                         throw new InvalidParentResourceIdentifierException(parentType, parentID);
                     }
-                    return GetByAccountID(accountID, _ServiceContext);
+                    return GetByAccountID(accountID);
 
                 default:
                     throw new UnsupportedResourceTypeException(parentType);
             }
         }
 
-        public virtual PaginationResults<WorkflowModel> GetByAccountID(
-            int accountId, ServiceContext serviceContext)
+        public virtual PaginationResults<WorkflowModel> GetByAccountID(int accountId)
         {
             var query =
                 (from account in _DBContext.Account
@@ -50,13 +49,13 @@ namespace AgileStudioServer.Features.Accounts.Workflows
                  select workflow)
                 .Distinct();
 
-            query = ApplySearchToQuery(query, serviceContext);
+            query = ApplySearchToQuery(query);
 
             int total = query.Count();
 
-            query = ApplySortToQuery(query, serviceContext);
+            query = ApplySortToQuery(query);
 
-            return GetPaginationResultsFromQuery(query, serviceContext, total);
+            return GetPaginationResultsFromQuery(query, total);
         }
 
         protected override DbSet<Workflow> GetDbSet()
@@ -64,26 +63,25 @@ namespace AgileStudioServer.Features.Accounts.Workflows
             return _DBContext.Workflow;
         }
 
-        private static IQueryable<Workflow> ApplySearchToQuery(IQueryable<Workflow> query, ServiceContext serviceContext)
+        private IQueryable<Workflow> ApplySearchToQuery(IQueryable<Workflow> query)
         {
-            if (!string.IsNullOrWhiteSpace(serviceContext.SearchQuery))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.SearchQuery))
             {
-                string searchLower = serviceContext.SearchQuery.ToLower();
+                string searchLower = _ServiceContext.SearchQuery.ToLower();
                 query = query.Where(workflow => workflow.Title.ToLower().Contains(searchLower));
             }
 
             return query;
         }
 
-        private static IOrderedQueryable<Workflow> ApplySortToQuery(
-            IQueryable<Workflow> query, ServiceContext serviceContext)
+        private IOrderedQueryable<Workflow> ApplySortToQuery(IQueryable<Workflow> query)
         {
             IOrderedQueryable<Workflow>? result = null;
 
             int sortedFieldsCount = 0;
-            if (!string.IsNullOrWhiteSpace(serviceContext.Sort))
+            if (!string.IsNullOrWhiteSpace(_ServiceContext.Sort))
             {
-                string[] sorts = serviceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                string[] sorts = _ServiceContext.Sort.Split(',', StringSplitOptions.RemoveEmptyEntries);
                 foreach (string sort in sorts)
                 {
                     sortedFieldsCount++;
@@ -132,10 +130,10 @@ namespace AgileStudioServer.Features.Accounts.Workflows
         }
 
         private PaginationResults<WorkflowModel> GetPaginationResultsFromQuery(
-            IQueryable<Workflow> query, ServiceContext serviceContext, int total)
+            IQueryable<Workflow> query, int total)
         {
-            int page = serviceContext.Page;
-            int pageSize = serviceContext.ItemsPerPage;
+            int page = _ServiceContext.Page;
+            int pageSize = _ServiceContext.ItemsPerPage;
             query = query.Skip((page - 1) * pageSize).Take(pageSize);
 
             List<Workflow> entities = query.ToList();

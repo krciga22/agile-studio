@@ -12,7 +12,7 @@ using System.Linq.Expressions;
 
 namespace AgileStudioServer.Features.Accounts.Accounts
 {
-    public class AccountRepository(DBContext dbContext, Hydrator hydrator) : 
+    public class AccountRepository(DBContext dbContext, Hydrator hydrator, ServiceContext serviceContext) :
         EntityRepository<DBContext, AccountModel, Account, int>(dbContext, hydrator)
     {
         public override int GetIdentifier(AccountModel model)
@@ -23,7 +23,7 @@ namespace AgileStudioServer.Features.Accounts.Accounts
         /// <summary>
         /// Get accounts readable by the current user.
         /// </summary>
-        public virtual PaginationResults<AccountModel> GetAccountsForCurrentUser(ServiceContext serviceContext)
+        public virtual PaginationResults<AccountModel> GetAccountsForCurrentUser()
         {
             var currentUserId = serviceContext.GetCurrentUserIdStrict();
 
@@ -38,17 +38,17 @@ namespace AgileStudioServer.Features.Accounts.Accounts
                  select account)
                 .Distinct();
 
-            query = ApplySearchToQuery(query, serviceContext);
+            query = ApplySearchToQuery(query);
 
             // todo apply filters to query
 
             int total = query.Count();
 
-            query = ApplySortToQuery(query, serviceContext);
+            query = ApplySortToQuery(query);
 
             query = query.Include(a => a.AccountType);
 
-            return GetPaginationResultsFromQuery(query, serviceContext, total);
+            return GetPaginationResultsFromQuery(query, total);
         }
 
         public AccountModel? GetIndividualAccountForUser(int userId)
@@ -66,7 +66,8 @@ namespace AgileStudioServer.Features.Accounts.Accounts
 
             AccountModel? model = null;
             List<Account> entities = [.. query];
-            if(entities.Count == 1){
+            if (entities.Count == 1)
+            {
                 model = HydrateModel(entities[0]);
             }
 
@@ -78,7 +79,7 @@ namespace AgileStudioServer.Features.Accounts.Accounts
             return _DBContext.Account;
         }
 
-        private static IQueryable<Account> ApplySearchToQuery(IQueryable<Account> query, ServiceContext serviceContext)
+        private IQueryable<Account> ApplySearchToQuery(IQueryable<Account> query)
         {
             if (!string.IsNullOrWhiteSpace(serviceContext.SearchQuery))
             {
@@ -89,7 +90,7 @@ namespace AgileStudioServer.Features.Accounts.Accounts
             return query;
         }
 
-        private static IOrderedQueryable<Account> ApplySortToQuery(IQueryable<Account> query, ServiceContext serviceContext)
+        private IOrderedQueryable<Account> ApplySortToQuery(IQueryable<Account> query)
         {
             IOrderedQueryable<Account>? result = null;
 
@@ -137,7 +138,7 @@ namespace AgileStudioServer.Features.Accounts.Accounts
             return result;
         }
 
-        private PaginationResults<AccountModel> GetPaginationResultsFromQuery(IQueryable<Account> query, ServiceContext serviceContext, int total)
+        private PaginationResults<AccountModel> GetPaginationResultsFromQuery(IQueryable<Account> query, int total)
         {
             int page = serviceContext.Page;
             int pageSize = serviceContext.ItemsPerPage;

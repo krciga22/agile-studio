@@ -3,6 +3,8 @@ using AgileStudioServer.Core.Pagination;
 using AgileStudioServer.Core.Repositories;
 using AgileStudioServer.Core.Services;
 using AgileStudioServer.Data;
+using AgileStudioServer.Features.Resources.Resource;
+using AgileStudioServer.Features.Resources.Resource.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
@@ -24,6 +26,22 @@ namespace AgileStudioServer.Features.Projects.BacklogItemStatuses
         public override int GetIdentifier(BacklogItemStatusModel model)
         {
             return model.ID;
+        }
+
+        public override PaginationResults<BacklogItemStatusModel> GetSubCollection(string parentType, object[] parentID)
+        {
+            switch (parentType)
+            {
+                case ResourceTypes.BacklogItemsBacklogItem:
+                    if (parentID.Length != 1 || !(parentID[0] is int backlogItemID))
+                    {
+                        throw new InvalidParentResourceIdentifierException(parentType, parentID);
+                    }
+                    return GetByBacklogItemId(backlogItemID);
+
+                default:
+                    throw new UnsupportedResourceTypeException(parentType);
+            }
         }
 
         public virtual PaginationResults<BacklogItemStatusModel> GetByBacklogItemId(int backlogItemId)

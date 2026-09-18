@@ -6,6 +6,8 @@ using AgileStudioServer.Data;
 using AgileStudioServer.Features.Auth.Permissions;
 using AgileStudioServer.Features.Auth.RoleGrants;
 using AgileStudioServer.Features.Auth.Scopes;
+using AgileStudioServer.Features.Resources.Resource;
+using AgileStudioServer.Features.Resources.Resource.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
@@ -13,14 +15,32 @@ namespace AgileStudioServer.Features.Projects.Projects
 {
     public class ProjectRepository : EntityRepository<DBContext, ProjectModel, Project, int>
     {
-        public ProjectRepository(DBContext dbContext, Hydrator hydrator) : base(dbContext, hydrator)
-        {
+        private readonly ServiceContext _ServiceContext;
 
+        public ProjectRepository(DBContext dbContext, Hydrator hydrator, ServiceContext serviceContext) : base(dbContext, hydrator)
+        {
+            _ServiceContext = serviceContext;
         }
 
         public override int GetIdentifier(ProjectModel model)
         {
             return model.ID;
+        }
+
+        public override PaginationResults<ProjectModel> GetSubCollection(string parentType, object[] parentID)
+        {
+            switch (parentType)
+            {
+                case ResourceTypes.AccountsAccount:
+                    if (parentID.Length != 1 || !(parentID[0] is int accountID))
+                    {
+                        throw new InvalidParentResourceIdentifierException(parentType, parentID);
+                    }
+                    return GetByAccountID(accountID, _ServiceContext);
+
+                default:
+                    throw new UnsupportedResourceTypeException(parentType);
+            }
         }
 
         public virtual PaginationResults<ProjectModel> GetAll(ServiceContext serviceContext)

@@ -1,4 +1,6 @@
-﻿namespace AgileStudioServer.Core.Repositories
+﻿using AgileStudioServer.Core.Pagination;
+
+namespace AgileStudioServer.Core.Repositories
 {
     /// <summary>
     /// Provides data storage and retrieval operations 
@@ -10,6 +12,7 @@
     {
         TIdentifier GetIdentifier(TModel model);
         TModel? Get(TIdentifier id);
+        PaginationResults<TModel> GetSubCollection(string parentType, object[] id);
         bool Exists(TIdentifier id);
         TModel Create(TModel model);
         TModel Update(TModel model);

@@ -3,6 +3,8 @@ using AgileStudioServer.Core.Pagination;
 using AgileStudioServer.Core.Repositories;
 using AgileStudioServer.Core.Services;
 using AgileStudioServer.Data;
+using AgileStudioServer.Features.Resources.Resource;
+using AgileStudioServer.Features.Resources.Resource.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
@@ -10,14 +12,42 @@ namespace AgileStudioServer.Features.Projects.BacklogItems
 {
     public class BacklogItemRepository : EntityRepository<DBContext, BacklogItemModel, BacklogItem, int>
     {
-        public BacklogItemRepository(DBContext dbContext, Hydrator hydrator) : base(dbContext, hydrator)
-        {
+        private readonly ServiceContext _ServiceContext;
 
+        public BacklogItemRepository(
+            DBContext dbContext, 
+            Hydrator hydrator, 
+            ServiceContext serviceContext
+        ) : base(dbContext, hydrator)
+        {
+            _ServiceContext = serviceContext;
         }
 
         public override int GetIdentifier(BacklogItemModel model)
         {
             return model.ID;
+        }
+
+        public override PaginationResults<BacklogItemModel> GetSubCollection(string parentType, object[] parentID)
+        {
+            switch (parentType)
+            {
+                case ResourceTypes.ProjectsProject:
+                    if (parentID.Length != 1 || !(parentID[0] is int projectID)) {
+                        throw new InvalidParentResourceIdentifierException(parentType, parentID);
+                    }
+                    return GetByProjectId(projectID, _ServiceContext);
+
+                case ResourceTypes.BacklogItemsBacklogItem:
+                    if (parentID.Length != 1 || !(parentID[0] is int backlogItemID))
+                    {
+                        throw new InvalidParentResourceIdentifierException(parentType, parentID);
+                    }
+                    return GetByParentBacklogItemId(backlogItemID, _ServiceContext);
+
+                default:
+                    throw new UnsupportedResourceTypeException(parentType);
+            }
         }
 
         public virtual PaginationResults<BacklogItemModel> GetByProjectId(int projectId, ServiceContext serviceContext)
@@ -26,6 +56,23 @@ namespace AgileStudioServer.Features.Projects.BacklogItems
                 (from project in _DBContext.Project
                  join backlogItem in _DBContext.BacklogItem on project.ID equals backlogItem.ProjectID
                  where project.ID == projectId
+                 select backlogItem)
+                .Distinct();
+
+            query = ApplySearchToQuery(query, serviceContext);
+
+            int total = query.Count();
+
+            query = ApplySortToQuery(query, serviceContext);
+
+            return GetPaginationResultsFromQuery(query, serviceContext, total);
+        }
+
+        public virtual PaginationResults<BacklogItemModel> GetByParentBacklogItemId(int parentBacklogItemId, ServiceContext serviceContext)
+        {
+            var query =
+                (from backlogItem in _DBContext.BacklogItem
+                 where backlogItem.ParentBacklogItemId == parentBacklogItemId
                  select backlogItem)
                 .Distinct();
 

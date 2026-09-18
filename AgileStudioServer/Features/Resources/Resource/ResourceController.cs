@@ -317,8 +317,13 @@ namespace AgileStudioServer.Features.Resources.Resource
                     parentScope, parentIdentifier.ToString()
                 );
 
-                object result = InvokeResourceServiceMethod(
-                    childTypeResourceService, "GetSubCollection", [parentType, parentId]);
+                ICommandResult commandResult = _CommandDispatcher.Dispatch(
+                    new ResourceReadSubCollectionCommand(childType, parentType, parentId));
+
+                object result = commandResult.GetValue() ??
+                    throw new Exception(
+                        $"The result for command \"{nameof(ResourceReadSubCollectionCommand)}\" did not return a value."
+                    );
 
                 PaginationResults<object> paginationResults = ToGenericPaginatedResults(
                     result, childTypeResourceMap);

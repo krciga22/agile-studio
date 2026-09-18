@@ -3,7 +3,8 @@ using AgileStudioServer.Core.Pagination;
 using AgileStudioServer.Core.Repositories;
 using AgileStudioServer.Core.Services;
 using AgileStudioServer.Data;
-using AgileStudioServer.Features.Accounts.BacklogItemTypes;
+using AgileStudioServer.Features.Resources.Resource;
+using AgileStudioServer.Features.Resources.Resource.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
@@ -11,14 +12,36 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemas
 {
     public class BacklogItemTypeSchemaRepository : EntityRepository<DBContext, BacklogItemTypeSchemaModel, BacklogItemTypeSchema, int>
     {
-        public BacklogItemTypeSchemaRepository(DBContext dbContext, Hydrator hydrator) : base(dbContext, hydrator)
-        {
+        private readonly ServiceContext _ServiceContext;
 
+        public BacklogItemTypeSchemaRepository(
+            DBContext dbContext, 
+            Hydrator hydrator, 
+            ServiceContext serviceContext
+        ) : base(dbContext, hydrator)
+        {
+            _ServiceContext = serviceContext;
         }
 
         public override int GetIdentifier(BacklogItemTypeSchemaModel model)
         {
             return model.ID;
+        }
+
+        public override PaginationResults<BacklogItemTypeSchemaModel> GetSubCollection(string parentType, object[] parentID)
+        {
+            switch (parentType)
+            {
+                case ResourceTypes.AccountsAccount:
+                    if (parentID.Length != 1 || !(parentID[0] is int accountID))
+                    {
+                        throw new InvalidParentResourceIdentifierException(parentType, parentID);
+                    }
+                    return GetByAccountID(accountID, _ServiceContext);
+
+                default:
+                    throw new UnsupportedResourceTypeException(parentType);
+            }
         }
 
         public virtual PaginationResults<BacklogItemTypeSchemaModel> GetByAccountID(

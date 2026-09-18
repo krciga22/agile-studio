@@ -3,6 +3,8 @@ using AgileStudioServer.Core.Pagination;
 using AgileStudioServer.Core.Repositories;
 using AgileStudioServer.Core.Services;
 using AgileStudioServer.Data;
+using AgileStudioServer.Features.Resources.Resource;
+using AgileStudioServer.Features.Resources.Resource.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
@@ -10,14 +12,32 @@ namespace AgileStudioServer.Features.Accounts.WorkflowStates
 {
     public class WorkflowStateRepository : EntityRepository<DBContext, WorkflowStateModel, WorkflowState, int>
     {
-        public WorkflowStateRepository(DBContext dbContext, Hydrator hydrator) : base(dbContext, hydrator)
-        {
+        private readonly ServiceContext _ServiceContext;
 
+        public WorkflowStateRepository(DBContext dbContext, Hydrator hydrator, ServiceContext serviceContext) : base(dbContext, hydrator)
+        {
+            _ServiceContext = serviceContext;
         }
 
         public override int GetIdentifier(WorkflowStateModel model)
         {
             return model.ID;
+        }
+
+        public override PaginationResults<WorkflowStateModel> GetSubCollection(string parentType, object[] parentID)
+        {
+            switch (parentType)
+            {
+                case ResourceTypes.AccountsWorkflow:
+                    if (parentID.Length != 1 || !(parentID[0] is int workflowID))
+                    {
+                        throw new InvalidParentResourceIdentifierException(parentType, parentID);
+                    }
+                    return GetByWorkflowId(workflowID, _ServiceContext);
+
+                default:
+                    throw new UnsupportedResourceTypeException(parentType);
+            }
         }
 
         public virtual PaginationResults<WorkflowStateModel> GetByWorkflowId(int workflowId, ServiceContext serviceContext)

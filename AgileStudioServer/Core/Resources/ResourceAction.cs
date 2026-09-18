@@ -4,6 +4,7 @@
     {
         Create,
         Read,
+        List,
         Update,
         Delete
     }

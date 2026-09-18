@@ -1,4 +1,6 @@
-﻿using AgileStudioServer.Core.Repositories.Exceptions;
+﻿using AgileStudioServer.Core.Pagination;
+using AgileStudioServer.Core.Repositories.Exceptions;
+using AgileStudioServer.Features.Resources.Resource.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgileStudioServer.Core.Repositories
@@ -33,6 +35,12 @@ namespace AgileStudioServer.Core.Repositories
             }
 
             return HydrateModel(entity);
+        }
+
+        /// <exception cref="UnsupportedResourceTypeException"></exception>
+        public virtual PaginationResults<TModel> GetSubCollection(string parentType, object[] id)
+        {
+            throw new UnsupportedResourceTypeException(parentType);
         }
 
         /// <summary>

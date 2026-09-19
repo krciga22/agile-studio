@@ -27,6 +27,11 @@ namespace AgileStudioServer.Features.Projects.Projects
             return model.ID;
         }
 
+        public override PaginationResults<ProjectModel> GetCollection()
+        {
+            return GetProjectsForCurrentUser();
+        }
+
         public override PaginationResults<ProjectModel> GetSubCollection(string parentType, object[] parentID)
         {
             switch (parentType)

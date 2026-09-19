@@ -37,6 +37,12 @@ namespace AgileStudioServer.Core.Repositories
             return HydrateModel(entity);
         }
 
+        /// <exception cref="NotImplementedException"></exception>
+        public virtual PaginationResults<TModel> GetCollection()
+        {
+            throw new NotImplementedException("GetCollection is not implemented for this repository.");
+        }
+
         /// <exception cref="UnsupportedResourceTypeException"></exception>
         public virtual PaginationResults<TModel> GetSubCollection(string parentType, object[] id)
         {

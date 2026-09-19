@@ -38,10 +38,14 @@ namespace AgileStudioServer.Features.Resources.Resource
             try
             {
                 IResourceMap resourceMap = ResourceUtil.GetResourceMap(_ResourceMaps, type);
-                IModelService resourceService = ResourceUtil.GetModelService(_ModelServices, resourceMap);
 
-                object result = InvokeResourceServiceMethod(
-                    resourceService, "GetCollection", []);
+                ICommandResult commandResult = _CommandDispatcher.Dispatch(
+                    new ResourceReadCollectionCommand(type));
+
+                object result = commandResult.GetValue() ??
+                    throw new Exception(
+                        $"The result for command \"{nameof(ResourceReadCollectionCommand)}\" did not return a value."
+                    ); ;
 
                 PaginationResults<object> paginationResults = ToGenericPaginatedResults(result, resourceMap);
 

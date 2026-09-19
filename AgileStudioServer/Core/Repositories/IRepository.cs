@@ -12,6 +12,7 @@ namespace AgileStudioServer.Core.Repositories
     {
         TIdentifier GetIdentifier(TModel model);
         TModel? Get(TIdentifier id);
+        PaginationResults<TModel> GetCollection();
         PaginationResults<TModel> GetSubCollection(string parentType, object[] id);
         bool Exists(TIdentifier id);
         TModel Create(TModel model);

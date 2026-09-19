@@ -20,6 +20,11 @@ namespace AgileStudioServer.Features.Accounts.Accounts
             return model.ID;
         }
 
+        public override PaginationResults<AccountModel> GetCollection()
+        {
+            return GetAccountsForCurrentUser();
+        }
+
         /// <summary>
         /// Get accounts readable by the current user.
         /// </summary>

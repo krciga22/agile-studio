@@ -16,9 +16,7 @@ namespace AgileStudioServer.Features.AccountTypes.AccountTypes
 
         public override PaginationResults<AccountTypeModel> GetCollection()
         {
-            List<AccountTypeModel> accountTypes = _AccountTypeRepository.GetAll();
-            return new PaginationResults<AccountTypeModel>(
-                accountTypes, accountTypes.Count, 1, accountTypes.Count);
+            return _AccountTypeRepository.GetAll();
         }
 
         public override PaginationResults<AccountTypeModel> GetSubCollection(string parentResourceType, object[] id)

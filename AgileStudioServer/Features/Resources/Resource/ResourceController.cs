@@ -39,10 +39,10 @@ namespace AgileStudioServer.Features.Resources.Resource
             {
                 IResourceMap resourceMap = ResourceUtil.GetResourceMap(_ResourceMaps, type);
 
-                ICommandResult commandResult = _CommandDispatcher.Dispatch(
-                    new ResourceReadCollectionCommand(type));
+                var command = new ResourceReadCollectionCommand(type);
+                _CommandDispatcher.Dispatch(command);
 
-                object result = commandResult.GetValue() ??
+                object result = command.Result ??
                     throw new Exception(
                         $"The result for command \"{nameof(ResourceReadCollectionCommand)}\" did not return a value."
                     ); ;
@@ -78,10 +78,10 @@ namespace AgileStudioServer.Features.Resources.Resource
                     );
                 }
 
-                ICommandResult commandResult = _CommandDispatcher.Dispatch(
-                    new ResourceReadCommand(type, id));
+                var command = new ResourceReadCommand(type, id);
+                _CommandDispatcher.Dispatch(command);
 
-                object resourceModel = commandResult.GetValue() ??
+                object resourceModel = command.Result ??
                     throw new Exception(
                         $"The result for command \"{nameof(ResourceCreateCommand)}\" did not return a value."
                     );
@@ -132,10 +132,10 @@ namespace AgileStudioServer.Features.Resources.Resource
                     resourceMap.GetResourceModelType(),
                     _ServiceContext.HydratorDepth);
 
-                ICommandResult commandResult = _CommandDispatcher.Dispatch(
-                    new ResourceCreateCommand(type, createModel));
+                var command = new ResourceCreateCommand(type, createModel);
+                _CommandDispatcher.Dispatch(command);
 
-                object resourceModel = commandResult.GetValue() ??
+                object resourceModel = command.Result ??
                     throw new Exception(
                         $"The result for command \"{nameof(ResourceCreateCommand)}\" did not return a value."
                     );
@@ -198,10 +198,10 @@ namespace AgileStudioServer.Features.Resources.Resource
                     throw new ResourceIdentifierMismatchException(id);
                 }
 
-                ICommandResult commandResult = _CommandDispatcher.Dispatch(
-                    new ResourceUpdateCommand(type, updateModel));
+                var command = new ResourceUpdateCommand(type, updateModel);
+                _CommandDispatcher.Dispatch(command);
 
-                object resourceModel = commandResult.GetValue() ??
+                object resourceModel = command.Result ??
                     throw new Exception(
                         $"The result for command \"{nameof(ResourceCreateCommand)}\" did not return a value."
                     );
@@ -321,10 +321,11 @@ namespace AgileStudioServer.Features.Resources.Resource
                     parentScope, parentIdentifier.ToString()
                 );
 
-                ICommandResult commandResult = _CommandDispatcher.Dispatch(
-                    new ResourceReadSubCollectionCommand(childType, parentType, parentId));
+                var command = new ResourceReadSubCollectionCommand(
+                    childType, parentType, parentId);
+                _CommandDispatcher.Dispatch(command);
 
-                object result = commandResult.GetValue() ??
+                object result = command.Result ??
                     throw new Exception(
                         $"The result for command \"{nameof(ResourceReadSubCollectionCommand)}\" did not return a value."
                     );
@@ -392,9 +393,10 @@ namespace AgileStudioServer.Features.Resources.Resource
                     throw new ParentResourceIdentifierMismatchException(parentId);
                 }
 
-                ICommandResult commandResult = _CommandDispatcher.Dispatch(new ResourceCreateCommand(childType, createModel));
+                var command = new ResourceCreateCommand(childType, createModel);
+                _CommandDispatcher.Dispatch(command);
 
-                object resourceModel = commandResult.GetValue() ??
+                object resourceModel = command.Result ??
                     throw new Exception(
                         $"The result for command \"{nameof(ResourceCreateCommand)}\" did not return a value."
                     );

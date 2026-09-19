@@ -17,7 +17,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
             return CommandPriority.High;
         }
 
-        public override void Handle(ICommand command, ICommandResult result)
+        public override void Handle(ICommand command)
         {
             ResourceCreateCommand cmd = (ResourceCreateCommand)command;
 

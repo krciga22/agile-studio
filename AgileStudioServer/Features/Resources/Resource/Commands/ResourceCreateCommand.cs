@@ -2,7 +2,7 @@
 
 namespace AgileStudioServer.Features.Resources.Resource.Commands
 {
-    public class ResourceCreateCommand(string type, object model) : AbstractCommand
+    public class ResourceCreateCommand(string type, object model) : AbstractCommandWithResult<Object>
     {
         public string Type { get; set; } = type;
 

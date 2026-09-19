@@ -21,6 +21,6 @@
 
         bool CanHandle(ICommand command);
 
-        void Handle(ICommand command, ICommandResult result);
+        void Handle(ICommand command);
     }
 }

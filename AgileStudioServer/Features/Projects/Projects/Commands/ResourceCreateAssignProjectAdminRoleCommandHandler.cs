@@ -27,9 +27,10 @@ namespace AgileStudioServer.Features.Projects.Projects.CommandListeners
                 && cmd.Type == ResourceTypes.ProjectsProject;
         }
 
-        public override void Handle(ICommand command, ICommandResult result)
+        public override void Handle(ICommand command)
         {
-            ProjectModel? projectModel = (ProjectModel?) result.GetValue();
+            ResourceCreateCommand cmd = (ResourceCreateCommand)command;
+            ProjectModel? projectModel = (ProjectModel?)cmd.Result;
 
             if (projectModel == null || projectModel.CreatedByID == null){
                 return;

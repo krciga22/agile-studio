@@ -4,33 +4,22 @@
     {
         private readonly IEnumerable<ICommandHandler> _CommandHandlers = commandHandlers;
 
-        public ICommandResult Dispatch(ICommand command)
+        public void Dispatch(ICommand command)
         {
-            CommandResult commandResult = new CommandResult();
-
             List<ICommandHandler> handlers = _CommandHandlers.Where(
                     l => l.GetCommands().Contains(command.GetType())).ToList();
 
-            if(handlers.Count == 0){
-                return commandResult;
+            if (handlers.Count == 0) {
+                return;
             }
 
             handlers = handlers.OrderBy(l => l.GetPriority()).ToList();
 
             handlers.ForEach(handler => {
-                try
-                {
-                    if (handler.CanHandle(command)) {
-                        handler.Handle(command, commandResult);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Error handling command {nameof(command)} with handler {nameof(handler)}: {ex.Message}");
+                if (handler.CanHandle(command)) {
+                    handler.Handle(command);
                 }
             });
-
-            return commandResult;
         }
     }
 }

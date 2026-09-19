@@ -1,6 +1,5 @@
 ﻿using AgileStudioServer.Core.Command;
 using AgileStudioServer.Core.Hydrator;
-using AgileStudioServer.Core.Pagination;
 using AgileStudioServer.Core.Repositories;
 using AgileStudioServer.Core.Resources;
 using AgileStudioServer.Core.Services;
@@ -35,7 +34,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
             return [typeof(ResourceReadSubCollectionCommand)];
         }
 
-        public override void Handle(ICommand command, ICommandResult result)
+        public override void Handle(ICommand command)
         {
             ResourceReadSubCollectionCommand cmd = (ResourceReadSubCollectionCommand)command;
             IResourceMap childTypeResourceMap = ResourceUtil.GetResourceMap(_ResourceMaps, cmd.ChildType);
@@ -58,38 +57,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
             object? subCollection = getSubCollectionMethod.Invoke(childRepository, [cmd.ParentType, cmd.ParentID]) ??
                 throw new Exception("No value returned after getting sub collection.");
 
-            result.SetValue(subCollection);
-        }
-
-        private PaginationResults<object> ToGenericPaginatedResults(
-            Object result, IResourceMap resourceMap)
-        {
-            var resultType = result.GetType();
-            var itemsProp = resultType.GetProperty("Items");
-            var totalProp = resultType.GetProperty("Total");
-            var pageProp = resultType.GetProperty("Page");
-            var itemsPerPageProp = resultType.GetProperty("ItemsPerPage");
-
-            var items = itemsProp == null ? [] :
-                ((IEnumerable<object>)itemsProp.GetValue(result)!).Cast<object>().ToList();
-
-            int total = totalProp == null ? 0 :
-                (int)totalProp.GetValue(result)!;
-
-            int page = pageProp == null ? 0 :
-                (int)pageProp.GetValue(result)!;
-
-            int itemsPerPage = itemsPerPageProp == null ?
-                Constants.ItemsPerPage : (int)itemsPerPageProp.GetValue(result)!;
-
-            var paginationResults = new PaginationResults<object>(items, total, page, itemsPerPage);
-
-            paginationResults.Items = _Hydrator.HydrateList(
-                paginationResults.Items,
-                resourceMap.GetResourceDtoType(),
-                _ServiceContext.HydratorDepth);
-
-            return paginationResults;
+            cmd.TrySetResult(subCollection);
         }
     }
 }

@@ -30,7 +30,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
             return [typeof(ResourceUpdateCommand)];
         }
 
-        public override void Handle(ICommand command, ICommandResult result)
+        public override void Handle(ICommand command)
         {
             ResourceUpdateCommand cmd = (ResourceUpdateCommand)command;
             IResourceMap resourceMap = ResourceUtil.GetResourceMap(_ResourceMaps, cmd.Type);
@@ -54,7 +54,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
                 object? updatedModel = updateMethod.Invoke(repository, [cmd.Model]) ??
                     throw new Exception("No value returned after updating a resource.");
 
-                result.SetValue(updatedModel);
+                cmd.TrySetResult(updatedModel);
 
                 _EventDispatcher.Dispatch(new ResourceUpdatedEvent(
                     cmd.Type, updatedModel));

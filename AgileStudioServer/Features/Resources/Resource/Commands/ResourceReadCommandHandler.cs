@@ -24,7 +24,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
             return [typeof(ResourceReadCommand)];
         }
 
-        public override void Handle(ICommand command, ICommandResult result)
+        public override void Handle(ICommand command)
         {
             ResourceReadCommand cmd = (ResourceReadCommand)command;
             IResourceMap resourceMap = ResourceUtil.GetResourceMap(_ResourceMaps, cmd.Type);
@@ -57,7 +57,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
                 object? model = getMethod.Invoke(repository, [identifier]) ??
                     throw new Exception("No value returned after getting a resource.");
 
-                result.SetValue(model);
+                cmd.TrySetResult(model);
             }
             else
             {

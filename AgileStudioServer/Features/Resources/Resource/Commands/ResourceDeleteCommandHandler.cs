@@ -30,7 +30,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
             return [typeof(ResourceDeleteCommand)];
         }
 
-        public override void Handle(ICommand command, ICommandResult result)
+        public override void Handle(ICommand command)
         {
             ResourceDeleteCommand cmd = (ResourceDeleteCommand)command;
             IResourceMap resourceMap = ResourceUtil.GetResourceMap(_ResourceMaps, cmd.Type);

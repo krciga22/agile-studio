@@ -24,7 +24,7 @@ namespace AgileStudioServer.Features.Projects.Sprints.Commands
                 && cmd.Type == ResourceTypes.SprintsSprint;
         }
 
-        public override void Handle(ICommand command, ICommandResult result)
+        public override void Handle(ICommand command)
         {
             ResourceCreateCommand cmd = (ResourceCreateCommand)command;
             SprintModel? sprintModel = (SprintModel?)cmd.Model;

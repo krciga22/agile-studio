@@ -24,7 +24,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
             return [typeof(ResourceReadCollectionCommand)];
         }
 
-        public override void Handle(ICommand command, ICommandResult result)
+        public override void Handle(ICommand command)
         {
             ResourceReadCollectionCommand cmd = (ResourceReadCollectionCommand)command;
             IResourceMap resourceMap = ResourceUtil.GetResourceMap(_ResourceMaps, cmd.Type);
@@ -47,7 +47,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
             object? collection = getCollectionMethod.Invoke(repository, []) ??
                 throw new Exception("No value returned after getting collection.");
 
-            result.SetValue(collection);
+            cmd.TrySetResult(collection);
         }
     }
 }

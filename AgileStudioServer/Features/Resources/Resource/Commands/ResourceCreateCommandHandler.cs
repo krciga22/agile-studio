@@ -30,7 +30,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
             return [typeof(ResourceCreateCommand)];
         }
 
-        public override void Handle(ICommand command, ICommandResult result)
+        public override void Handle(ICommand command)
         {
             ResourceCreateCommand cmd = (ResourceCreateCommand)command;
             IResourceMap resourceMap = ResourceUtil.GetResourceMap(_ResourceMaps, cmd.Type);
@@ -54,7 +54,7 @@ namespace AgileStudioServer.Features.Resources.Resource.Commands
                 object? createdModel = createMethod.Invoke(repository, [cmd.Model]) ??
                     throw new Exception("No value returned after creating a new resource.");
 
-                result.SetValue(createdModel);
+                cmd.TrySetResult(createdModel);
 
                 _EventDispatcher.Dispatch(new ResourceCreatedEvent(
                     cmd.Type, createdModel));

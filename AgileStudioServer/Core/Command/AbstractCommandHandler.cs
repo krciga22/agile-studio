@@ -15,6 +15,6 @@ namespace AgileStudioServer.Core.Command
             return GetCommands().Contains(command.GetType());
         }
 
-        public abstract void Handle(ICommand command, ICommandResult result);
+        public abstract void Handle(ICommand command);
     }
 }

@@ -3,7 +3,7 @@ namespace AgileStudioServer.Core.Command
 {
     public abstract class AbstractCommandWithResult<TResult> : ICommandWithResult<TResult>
     {
-        public TResult Result
+        public TResult? Result
         {
             get {
                 return _hasResult ? _result : 
@@ -11,7 +11,7 @@ namespace AgileStudioServer.Core.Command
             }
         }
 
-        public bool TrySetResult(TResult result)
+        public bool TrySetResult(TResult? result)
         {
             if (_hasResult)
                 return false;
@@ -23,7 +23,7 @@ namespace AgileStudioServer.Core.Command
 
         public bool HasResult { get => _hasResult; }
 
-        protected TResult _result;
+        protected TResult? _result;
 
         protected bool _hasResult = false;
     }

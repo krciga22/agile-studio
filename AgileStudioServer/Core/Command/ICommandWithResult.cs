@@ -2,14 +2,15 @@
 
 namespace AgileStudioServer.Core.Command
 {
-    public interface ICommandWithResult : ICommand;
+    public interface ICommandWithResult : ICommand
+    {
+        bool HasResult { get; }
+    }
 
     public interface ICommandWithResult<TResult> : ICommandWithResult
-    {   
-        TResult Result { get; }
+    {
+        TResult? Result { get; }
 
         bool TrySetResult(TResult result);
-
-        bool HasResult { get; }
     }
 }

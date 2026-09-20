@@ -20,6 +20,15 @@
                     handler.Handle(command);
                 }
             });
+
+            if (command is ICommandWithResult commandWithResult)
+            {
+                if (!commandWithResult.HasResult)
+                {
+                    throw new Exception($"Command of type {command.GetType().Name} was " +
+                        "expected to have a result, but no result was set by any handler.");
+                }
+            }
         }
     }
 }

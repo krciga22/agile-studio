@@ -322,7 +322,7 @@ namespace AgileStudioServer.Features.Resources.Resource
                 );
 
                 var command = new ResourceReadSubCollectionCommand(
-                    childType, parentType, parentId);
+                    childType, parentType, [parentIdentifier]);
                 _CommandDispatcher.Dispatch(command);
 
                 object result = command.Result ??

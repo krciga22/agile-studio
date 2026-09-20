@@ -1,5 +1,9 @@
-﻿using AgileStudioServer.Core.Middleware;
+﻿using AgileStudioServer.Core.Command;
+using AgileStudioServer.Core.Middleware;
 using AgileStudioServer.Features.Accounts.Accounts;
+using AgileStudioServer.Features.Accounts.Accounts.Commands;
+using AgileStudioServer.Features.Resources.Resource;
+using AgileStudioServer.Features.Resources.Resource.Commands;
 using AgileStudioServer.Features.Users.Users;
 using Auth0.AuthenticationApi;
 using Auth0.AuthenticationApi.Models;
@@ -20,7 +24,8 @@ namespace AgileStudioServer.Features.Auth.Auth
             HttpContext context, 
             UserService userService, 
             IConfiguration Config,
-            AccountService accountService)
+            AccountService accountService,
+            CommandDispatcher commandDispatcher)
         {
             IIdentity identity;
             if (context.User.Identity == null){
@@ -69,9 +74,13 @@ namespace AgileStudioServer.Features.Auth.Auth
                 );
             }
 
-            var account = accountService.GetIndividualAccountForUser(user.ID);
-            if(account == null){
-               accountService.CreateIndividualAccountForUser(user);
+            var getCmd = new GetIndividualAccountForUserCommand(user.ID);
+            commandDispatcher.Dispatch(getCmd);
+
+            var account = getCmd.Result;
+            if (account == null) {
+                var createCmd = new CreateIndividualAccountForUserCommand(user.ID);
+                commandDispatcher.Dispatch(createCmd);
             }
 
             var currentUserClaimsIdentity = new CurrentUserClaimsIdentity(authenticationType);

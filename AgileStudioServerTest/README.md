@@ -7,7 +7,7 @@ after all tests have completed. This ensures that tests are run in a separate
 database from your local development database.
 
 ## Prerequisites
-- [.NET 8 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10 SDK or later](https://dotnet.microsoft.com/download)
 - [Docker or Equivalent Container Runtime](https://www.docker.com/) (required for TestContainers)
 
 ## Quick Start

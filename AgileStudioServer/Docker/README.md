@@ -1,6 +1,6 @@
 ﻿## Dockerfile
 Use this Dockerfile to build the Agile Studio Server image. The server 
-is a .NET 8.0 ASP.NET REST API that is meant to serve data 
+is a .NET 10.0 ASP.NET REST API that is meant to serve data 
 to the Agile Studio Client.
 
 ## Setup Environment Variables

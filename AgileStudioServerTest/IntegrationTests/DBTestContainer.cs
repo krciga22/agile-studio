@@ -82,8 +82,8 @@ namespace AgileStudioServerTest.IntegrationTests
         public void Start()
         {
             if (!_IsStarted){
-                _IsStarted = true;
                 _dbTestContainer.StartAsync().GetAwaiter().GetResult();
+                _IsStarted = true;
             }
         }
 

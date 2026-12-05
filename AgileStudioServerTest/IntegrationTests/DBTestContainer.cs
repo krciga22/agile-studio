@@ -58,7 +58,7 @@ namespace AgileStudioServerTest.IntegrationTests
                 .WithPassword(dbPass)
                 .WithPortBinding(dbPort, false)
                 .WithExposedPort(dbPort)
-                .WithWaitStrategy(Wait.ForUnixContainer().UntilPortIsAvailable(int.Parse(dbPort)))
+                .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(int.Parse(dbPort)))
                 .WithReuse(true)
                 .WithEnvironment("POSTGRES_DATABASE", dbName)
                 .WithEnvironment("POSTGRES_USER", dbUser)

@@ -44,7 +44,7 @@ namespace AgileStudioServer.Features.Accounts.BacklogItemTypeSchemaNodes
             }
 
             object? dto = null;
-            if (model != null)
+            if (model != null && referenceHydrator != null)
             {
                 var schemaSummaryDto = (BacklogItemTypeSchemaSummaryDto)referenceHydrator.Hydrate(
                     model.SchemaID, typeof(BacklogItemTypeSchemaSummaryDto), maxDepth, depth

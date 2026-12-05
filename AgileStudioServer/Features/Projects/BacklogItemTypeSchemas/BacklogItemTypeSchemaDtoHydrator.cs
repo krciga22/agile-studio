@@ -41,7 +41,7 @@ namespace AgileStudioServer.Features.Projects.BacklogItemTypeSchemas
             }
 
             object? dto = null;
-            if (model != null)
+            if (model != null && referenceHydrator != null)
             {
                 var accountSummaryDto = (AccountSummaryDto)referenceHydrator.Hydrate(
                     model.AccountID, typeof(AccountSummaryDto), maxDepth, depth

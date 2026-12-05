@@ -41,7 +41,7 @@ namespace AgileStudioServer.Features.Projects.BacklogItemTypeSchemaEdges
             }
 
             object? dto = null;
-            if (model != null)
+            if (model != null && referenceHydrator != null)
             {
                 var toTypeSummaryDto = (BacklogItemTypeSummaryDto)referenceHydrator.Hydrate(
                     model.ToTypeID, typeof(BacklogItemTypeSummaryDto), maxDepth, depth

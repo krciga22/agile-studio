@@ -50,8 +50,7 @@ namespace AgileStudioServerTest.IntegrationTests
                 throw new Exception("DB_PASS not found in configuration");
             }
 
-            _dbTestContainer = new PostgreSqlBuilder()
-                .WithImage("postgres:18-alpine3.22")
+            _dbTestContainer = new PostgreSqlBuilder("postgres:18-alpine3.22")
                 .WithLabel("reuse-id", "8d58e958-abd1-438b-a481-90ee0ccbfc09")
                 .WithDatabase(dbName)
                 .WithUsername(dbUser)

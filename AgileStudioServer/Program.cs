@@ -1,7 +1,7 @@
 using AgileStudioServer.Features.Auth.Auth;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Net;
-using IPNetwork = Microsoft.AspNetCore.HttpOverrides.IPNetwork;
+using IPNetwork = System.Net.IPNetwork;
 
 namespace AgileStudioServer
 {
@@ -77,7 +77,7 @@ namespace AgileStudioServer
 
             IList<IPNetwork> knownNetworkIPs = GetWebProxyKnownNetworkIPs(configuration);
             foreach (var ipNetwork in knownNetworkIPs){
-                forwardedHeaderOptions.KnownNetworks.Add(ipNetwork);
+                forwardedHeaderOptions.KnownIPNetworks.Add(ipNetwork);
             }
 
             return forwardedHeaderOptions;

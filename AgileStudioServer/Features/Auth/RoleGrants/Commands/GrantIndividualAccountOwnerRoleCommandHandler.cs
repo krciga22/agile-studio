@@ -28,6 +28,9 @@ namespace AgileStudioServer.Features.Auth.RoleGrants.Commands
             if(command is CreateIndividualAccountForUserCommand cmd)
             {
                 var account = cmd.Result;
+                if(account == null){
+                    throw new InvalidOperationException("Account must be created before granting role.");
+                }
 
                 var roleGrant = new RoleGrantModel(
                     RoleKeys.ACCOUNTS_ACCOUNT_OWNER,

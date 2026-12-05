@@ -41,7 +41,7 @@ namespace AgileStudioServer.Features.Accounts.Accounts
             }
 
             object? dto = null;
-            if (model != null)
+            if (model != null && referenceHydrator != null)
             {
                 var accountTypeDto = (AccountTypeDto)referenceHydrator.Hydrate(
                     model.AccountTypeID, typeof(AccountTypeDto), maxDepth, depth

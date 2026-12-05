@@ -1,9 +1,9 @@
 ﻿
-using AgileStudioServer.Data;
+using AgileStudioServerTest.Data;
 using AgileStudioServerTest.IntegrationTests;
 using Microsoft.EntityFrameworkCore;
 
-[assembly: AssemblyFixture(typeof(AgileStudioServerTest.Core.Fixtures.AssemblyFixture))]
+[assembly: AssemblyFixture<AgileStudioServerTest.Core.Fixtures.AssemblyFixture>()]
 
 namespace AgileStudioServerTest.Core.Fixtures
 {
@@ -11,10 +11,21 @@ namespace AgileStudioServerTest.Core.Fixtures
     {
         private readonly DBTestContainer _dBTestContainer;
 
-        public AssemblyFixture(DBContext dBContext, DBTestContainer dBTestContainer)
+        public AssemblyFixture()
         {
-            dBContext.Database.Migrate();
-            _dBTestContainer = dBTestContainer;
+            _dBTestContainer = DBTestContainer.GetInstance();
+            _dBTestContainer.Start();
+
+            try
+            {
+                using var dbContext = TestDBContextFactory.Create();
+                dbContext.Database.Migrate();
+            }
+            catch
+            {
+                _dBTestContainer.Stop();
+                throw;
+            }
         }
 
         public void Dispose()

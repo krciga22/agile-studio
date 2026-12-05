@@ -16,12 +16,6 @@ namespace AgileStudioServer.Features.Accounts.Accounts
             if (!IsSupportedScope(scope))
                 return null;
 
-            // Validate account exists when an ID is provided; parent remains GLOBAL (no id).
-            if (scopeId != null)
-            {
-                _AccountService.Get(int.Parse(scopeId));
-            }
-
             return new ParentScope(Scopes.GLOBAL, null);
         }
     }
